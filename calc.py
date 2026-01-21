@@ -2,6 +2,8 @@ import math
 
 
 def attendance_pct(attended, total):
+    if total <= 0:
+        return 100.0
     return round((attended / total) * 100.0, 1)
 
 
