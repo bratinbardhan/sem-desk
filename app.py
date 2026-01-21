@@ -1,3 +1,4 @@
+import sqlite3
 from flask import Flask, jsonify, render_template, request
 from db import DEFAULT_DB, get_conn, init_db
 
@@ -27,13 +28,23 @@ def add_subject():
     data = request.get_json(silent=True) or {}
     code = (data.get("code") or "").strip().upper()
     name = (data.get("name") or "").strip()
-    credits = float(data.get("credits", 3.0))
-    with get_conn() as conn:
-        cur = conn.execute(
-            "INSERT INTO subjects (code, name, credits) VALUES (?, ?, ?)",
-            (code, name, credits),
-        )
-        row = conn.execute("SELECT * FROM subjects WHERE id = ?", (cur.lastrowid,)).fetchone()
+    if not code or not name:
+        return jsonify({"error": "code and name are required"}), 400
+    try:
+        credits = float(data.get("credits", 3.0))
+    except (TypeError, ValueError):
+        return jsonify({"error": "credits must be a number"}), 400
+    if credits <= 0 or credits > 10:
+        return jsonify({"error": "credits must be between 0.5 and 10"}), 400
+    try:
+        with get_conn() as conn:
+            cur = conn.execute(
+                "INSERT INTO subjects (code, name, credits) VALUES (?, ?, ?)",
+                (code, name, credits),
+            )
+            row = conn.execute("SELECT * FROM subjects WHERE id = ?", (cur.lastrowid,)).fetchone()
+    except sqlite3.IntegrityError:
+        return jsonify({"error": "subject code already exists"}), 409
     return jsonify(dict(row)), 201
 
 
