@@ -22,5 +22,20 @@ def list_subjects():
     return jsonify([dict(r) for r in rows])
 
 
+@app.post("/api/subjects")
+def add_subject():
+    data = request.get_json(silent=True) or {}
+    code = (data.get("code") or "").strip().upper()
+    name = (data.get("name") or "").strip()
+    credits = float(data.get("credits", 3.0))
+    with get_conn() as conn:
+        cur = conn.execute(
+            "INSERT INTO subjects (code, name, credits) VALUES (?, ?, ?)",
+            (code, name, credits),
+        )
+        row = conn.execute("SELECT * FROM subjects WHERE id = ?", (cur.lastrowid,)).fetchone()
+    return jsonify(dict(row)), 201
+
+
 if __name__ == "__main__":
     app.run(debug=True)
