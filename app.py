@@ -1,5 +1,6 @@
 import sqlite3
 from flask import Flask, jsonify, render_template, request
+from calc import attendance_status
 from db import DEFAULT_DB, get_conn, init_db
 
 app = Flask(__name__)
@@ -16,11 +17,17 @@ def health():
     return jsonify({"status": "ok"})
 
 
+def enrich_subject(row):
+    item = dict(row)
+    item.update(attendance_status(item["attended"], item["total_classes"]))
+    return item
+
+
 @app.get("/api/subjects")
 def list_subjects():
     with get_conn() as conn:
         rows = conn.execute("SELECT * FROM subjects ORDER BY code").fetchall()
-    return jsonify([dict(r) for r in rows])
+    return jsonify([enrich_subject(r) for r in rows])
 
 
 @app.post("/api/subjects")
