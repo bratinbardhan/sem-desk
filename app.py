@@ -55,5 +55,24 @@ def add_subject():
     return jsonify(dict(row)), 201
 
 
+@app.post("/api/subjects/<int:sub_id>/attend")
+def mark_attendance(sub_id):
+    data = request.get_json(silent=True) or {}
+    present = bool(data.get("present", True))
+    print("debug attend:", sub_id, present)
+    with get_conn() as conn:
+        row = conn.execute("SELECT * FROM subjects WHERE id = ?", (sub_id,)).fetchone()
+        if not row:
+            return jsonify({"error": "subject not found"}), 404
+        new_att = row["attended"] + (1 if present else 0)
+        new_tot = row["total_classes"] + 1
+        conn.execute(
+            "UPDATE subjects SET attended = ?, total_classes = ? WHERE id = ?",
+            (new_att, new_tot, sub_id),
+        )
+        updated = conn.execute("SELECT * FROM subjects WHERE id = ?", (sub_id,)).fetchone()
+    return jsonify(enrich_subject(updated))
+
+
 if __name__ == "__main__":
     app.run(debug=True)
