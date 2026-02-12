@@ -83,5 +83,54 @@ def delete_subject(sub_id):
     return jsonify({"deleted": sub_id})
 
 
+@app.get("/api/subjects/<int:sub_id>/units")
+def list_units(sub_id):
+    with get_conn() as conn:
+        rows = conn.execute(
+            "SELECT * FROM syllabus_units WHERE subject_id = ? ORDER BY id",
+            (sub_id,),
+        ).fetchall()
+    return jsonify([dict(r) for r in rows])
+
+
+@app.post("/api/subjects/<int:sub_id>/units")
+def add_unit(sub_id):
+    data = request.get_json(silent=True) or {}
+    title = (data.get("title") or "").strip()
+    if not title:
+        return jsonify({"error": "unit title is required"}), 400
+    with get_conn() as conn:
+        exists = conn.execute("SELECT id FROM subjects WHERE id = ?", (sub_id,)).fetchone()
+        if not exists:
+            return jsonify({"error": "subject not found"}), 404
+        cur = conn.execute(
+            "INSERT INTO syllabus_units (subject_id, title) VALUES (?, ?)",
+            (sub_id, title),
+        )
+        row = conn.execute("SELECT * FROM syllabus_units WHERE id = ?", (cur.lastrowid,)).fetchone()
+    return jsonify(dict(row)), 201
+
+
+@app.patch("/api/units/<int:unit_id>")
+def toggle_unit(unit_id):
+    with get_conn() as conn:
+        row = conn.execute("SELECT * FROM syllabus_units WHERE id = ?", (unit_id,)).fetchone()
+        if not row:
+            return jsonify({"error": "unit not found"}), 404
+        next_done = 0 if row["done"] else 1
+        conn.execute("UPDATE syllabus_units SET done = ? WHERE id = ?", (next_done, unit_id))
+        updated = conn.execute("SELECT * FROM syllabus_units WHERE id = ?", (unit_id,)).fetchone()
+    return jsonify(dict(updated))
+
+
+@app.delete("/api/units/<int:unit_id>")
+def delete_unit(unit_id):
+    with get_conn() as conn:
+        cur = conn.execute("DELETE FROM syllabus_units WHERE id = ?", (unit_id,))
+    if cur.rowcount == 0:
+        return jsonify({"error": "unit not found"}), 404
+    return jsonify({"deleted": unit_id})
+
+
 if __name__ == "__main__":
     app.run(debug=True)
