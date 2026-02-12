@@ -74,5 +74,14 @@ def mark_attendance(sub_id):
     return jsonify(enrich_subject(updated))
 
 
+@app.delete("/api/subjects/<int:sub_id>")
+def delete_subject(sub_id):
+    with get_conn() as conn:
+        cur = conn.execute("DELETE FROM subjects WHERE id = ?", (sub_id,))
+    if cur.rowcount == 0:
+        return jsonify({"error": "subject not found"}), 404
+    return jsonify({"deleted": sub_id})
+
+
 if __name__ == "__main__":
     app.run(debug=True)
