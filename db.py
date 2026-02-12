@@ -30,3 +30,12 @@ def init_db(db_path=DEFAULT_DB):
             "done INTEGER NOT NULL DEFAULT 0, "
             "FOREIGN KEY(subject_id) REFERENCES subjects(id) ON DELETE CASCADE)"
         )
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS deadlines ("
+            "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+            "subject_code TEXT NOT NULL DEFAULT 'GEN', "
+            "title TEXT NOT NULL, "
+            "due_date TEXT NOT NULL, "
+            "kind TEXT NOT NULL DEFAULT 'assignment', "
+            "done INTEGER NOT NULL DEFAULT 0)"
+        )
