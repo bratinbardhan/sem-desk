@@ -39,3 +39,11 @@ def init_db(db_path=DEFAULT_DB):
             "kind TEXT NOT NULL DEFAULT 'assignment', "
             "done INTEGER NOT NULL DEFAULT 0)"
         )
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS attendance_log ("
+            "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+            "subject_id INTEGER NOT NULL, "
+            "present INTEGER NOT NULL, "
+            "logged_at TEXT DEFAULT CURRENT_TIMESTAMP, "
+            "FOREIGN KEY(subject_id) REFERENCES subjects(id) ON DELETE CASCADE)"
+        )
