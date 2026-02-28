@@ -215,8 +215,8 @@ def undo_attendance(sub_id):
         if not last:
             return jsonify({"error": "nothing to undo"}), 400
         row = conn.execute("SELECT * FROM subjects WHERE id = ?", (sub_id,)).fetchone()
-        new_att = row["attended"] - (1 if last["present"] else 0)
-        new_tot = row["total_classes"] - 1
+        new_att = max(0, row["attended"] - (1 if last["present"] else 0))
+        new_tot = max(0, row["total_classes"] - 1)
         conn.execute("DELETE FROM attendance_log WHERE id = ?", (last["id"],))
         conn.execute(
             "UPDATE subjects SET attended = ?, total_classes = ? WHERE id = ?",
