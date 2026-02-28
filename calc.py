@@ -41,3 +41,26 @@ def attendance_status(attended, total, target_pct=75.0):
         return {"pct": pct, "band": "warn", "hint": hint}
     need = classes_needed_for_target(attended, total, target_pct)
     return {"pct": pct, "band": "low", "hint": f"Attend next {need} straight for {int(target_pct)}%"}
+
+
+GRADE_POINTS = {
+    "O": 10.0,
+    "E": 9.0,
+    "A": 8.0,
+    "B": 7.0,
+    "C": 6.0,
+    "D": 5.0,
+    "F": 0.0,
+}
+
+
+def compute_sgpa(subjects):
+    weighted = 0.0
+    total_credits = 0.0
+    for s in subjects:
+        g = (s.get("grade") or "").strip().upper()
+        if g in GRADE_POINTS:
+            cr = float(s.get("credits", 0))
+            weighted += cr * GRADE_POINTS[g]
+            total_credits += cr
+    return {"sgpa": round(weighted / total_credits, 2), "graded_credits": total_credits}
