@@ -66,3 +66,12 @@ def compute_sgpa(subjects):
     if total_credits == 0:
         return {"sgpa": 0.0, "graded_credits": 0.0}
     return {"sgpa": round(weighted / total_credits, 2), "graded_credits": round(total_credits, 1)}
+
+
+def required_avg_for_target(current_sgpa, completed_credits, remaining_credits, target_sgpa):
+    if remaining_credits <= 0:
+        return None
+    total_cr = completed_credits + remaining_credits
+    needed_pts = target_sgpa * total_cr - current_sgpa * completed_credits
+    avg = round(needed_pts / remaining_credits, 2)
+    return {"needed_avg": avg, "achievable": avg <= 10.0}
