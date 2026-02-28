@@ -132,5 +132,53 @@ def delete_unit(unit_id):
     return jsonify({"deleted": unit_id})
 
 
+@app.get("/api/deadlines")
+def list_deadlines():
+    with get_conn() as conn:
+        rows = conn.execute(
+            "SELECT * FROM deadlines ORDER BY done ASC, due_date ASC, id DESC"
+        ).fetchall()
+    return jsonify([dict(r) for r in rows])
+
+
+@app.post("/api/deadlines")
+def create_deadline():
+    data = request.get_json(silent=True) or {}
+    title = (data.get("title") or "").strip()
+    due_date = (data.get("due_date") or "").strip()
+    subject_code = (data.get("subject_code") or "GEN").strip().upper()
+    kind = (data.get("kind") or "assignment").strip().lower()
+    if not title or not due_date:
+        return jsonify({"error": "title and due_date required"}), 400
+    with get_conn() as conn:
+        cur = conn.execute(
+            "INSERT INTO deadlines (subject_code, title, due_date, kind) VALUES (?, ?, ?, ?)",
+            (subject_code, title, due_date, kind),
+        )
+        row = conn.execute("SELECT * FROM deadlines WHERE id = ?", (cur.lastrowid,)).fetchone()
+    return jsonify(dict(row)), 201
+
+
+@app.patch("/api/deadlines/<int:dl_id>")
+def toggle_deadline(dl_id):
+    with get_conn() as conn:
+        row = conn.execute("SELECT * FROM deadlines WHERE id = ?", (dl_id,)).fetchone()
+        if not row:
+            return jsonify({"error": "deadline not found"}), 404
+        next_done = 0 if row["done"] else 1
+        conn.execute("UPDATE deadlines SET done = ? WHERE id = ?", (next_done, dl_id))
+        updated = conn.execute("SELECT * FROM deadlines WHERE id = ?", (dl_id,)).fetchone()
+    return jsonify(dict(updated))
+
+
+@app.delete("/api/deadlines/<int:dl_id>")
+def delete_deadline(dl_id):
+    with get_conn() as conn:
+        cur = conn.execute("DELETE FROM deadlines WHERE id = ?", (dl_id,))
+    if cur.rowcount == 0:
+        return jsonify({"error": "deadline not found"}), 404
+    return jsonify({"deleted": dl_id})
+
+
 if __name__ == "__main__":
     app.run(debug=True)
