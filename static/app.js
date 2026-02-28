@@ -40,6 +40,7 @@ function renderSubjects() {
         <div>
           <button type="button" data-att="1" data-id="${s.id}">+Present</button>
           <button type="button" data-att="0" data-id="${s.id}">+Absent</button>
+          <button type="button" data-undo="${s.id}" title="Undo last">Undo</button>
         </div>
         <div>
           <button type="button" data-units="${s.id}">Syllabus</button>
@@ -84,6 +85,11 @@ gridEl.addEventListener("click", async (e) => {
         method: "POST",
         body: JSON.stringify({ present: btn.dataset.att === "1" }),
       });
+      subjects = subjects.map(s => (s.id === updated.id ? updated : s));
+      renderSummary();
+      renderSubjects();
+    } else if (btn.dataset.undo) {
+      const updated = await api(`/api/subjects/${btn.dataset.undo}/undo`, { method: "POST" });
       subjects = subjects.map(s => (s.id === updated.id ? updated : s));
       renderSummary();
       renderSubjects();
