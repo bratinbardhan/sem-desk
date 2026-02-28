@@ -1,6 +1,6 @@
 import sqlite3
 from flask import Flask, jsonify, render_template, request
-from calc import GRADE_POINTS, attendance_status, compute_sgpa
+from calc import GRADE_POINTS, attendance_status, compute_sgpa, required_avg_for_target
 from db import DEFAULT_DB, get_conn, init_db
 
 app = Flask(__name__)
@@ -224,6 +224,20 @@ def undo_attendance(sub_id):
         )
         updated = conn.execute("SELECT * FROM subjects WHERE id = ?", (sub_id,)).fetchone()
     return jsonify(enrich_subject(updated))
+
+
+@app.get("/api/sgpa/target")
+def estimate_target_sgpa():
+    try:
+        target = float(request.args.get("target", "9.0"))
+        rem_cr = float(request.args.get("remaining_credits", "0"))
+    except ValueError:
+        return jsonify({"error": "invalid numbers"}), 400
+    with get_conn() as conn:
+        rows = [dict(r) for r in conn.execute("SELECT credits, grade FROM subjects").fetchall()]
+    cur = compute_sgpa(rows)
+    res = required_avg_for_target(cur["sgpa"], cur["graded_credits"], rem_cr, target)
+    return jsonify({"current": cur, "estimate": res})
 
 
 if __name__ == "__main__":
