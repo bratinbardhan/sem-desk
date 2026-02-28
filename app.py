@@ -1,6 +1,6 @@
 import sqlite3
 from flask import Flask, jsonify, render_template, request
-from calc import attendance_status
+from calc import GRADE_POINTS, attendance_status, compute_sgpa
 from db import DEFAULT_DB, get_conn, init_db
 
 app = Flask(__name__)
@@ -178,6 +178,27 @@ def delete_deadline(dl_id):
     if cur.rowcount == 0:
         return jsonify({"error": "deadline not found"}), 404
     return jsonify({"deleted": dl_id})
+
+
+@app.patch("/api/subjects/<int:sub_id>/grade")
+def set_grade(sub_id):
+    data = request.get_json(silent=True) or {}
+    grade = (data.get("grade") or "").strip().upper()
+    if grade and grade not in GRADE_POINTS:
+        return jsonify({"error": "invalid grade"}), 400
+    with get_conn() as conn:
+        cur = conn.execute("UPDATE subjects SET grade = ? WHERE id = ?", (grade, sub_id))
+        if cur.rowcount == 0:
+            return jsonify({"error": "subject not found"}), 404
+        updated = conn.execute("SELECT * FROM subjects WHERE id = ?", (sub_id,)).fetchone()
+    return jsonify(enrich_subject(updated))
+
+
+@app.get("/api/sgpa")
+def get_sgpa():
+    with get_conn() as conn:
+        rows = [dict(r) for r in conn.execute("SELECT credits, grade FROM subjects").fetchall()]
+    return jsonify(compute_sgpa(rows))
 
 
 if __name__ == "__main__":
