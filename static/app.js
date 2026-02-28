@@ -57,3 +57,20 @@ async function loadSubjects() {
 }
 
 loadSubjects();
+
+document.getElementById("addSubjectForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const payload = {
+    code: document.getElementById("subCode").value.trim(),
+    name: document.getElementById("subName").value.trim(),
+    credits: parseFloat(document.getElementById("subCredits").value),
+  };
+  try {
+    await api("/api/subjects", { method: "POST", body: JSON.stringify(payload) });
+    e.target.reset();
+    document.getElementById("subCredits").value = "3";
+    await loadSubjects();
+  } catch (err) {
+    alert(err.message);
+  }
+});
