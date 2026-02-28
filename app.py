@@ -70,6 +70,10 @@ def mark_attendance(sub_id):
             "UPDATE subjects SET attended = ?, total_classes = ? WHERE id = ?",
             (new_att, new_tot, sub_id),
         )
+        conn.execute(
+            "INSERT INTO attendance_log (subject_id, present) VALUES (?, ?)",
+            (sub_id, 1 if present else 0),
+        )
         updated = conn.execute("SELECT * FROM subjects WHERE id = ?", (sub_id,)).fetchone()
     return jsonify(enrich_subject(updated))
 
@@ -199,6 +203,27 @@ def get_sgpa():
     with get_conn() as conn:
         rows = [dict(r) for r in conn.execute("SELECT credits, grade FROM subjects").fetchall()]
     return jsonify(compute_sgpa(rows))
+
+
+@app.post("/api/subjects/<int:sub_id>/undo")
+def undo_attendance(sub_id):
+    with get_conn() as conn:
+        last = conn.execute(
+            "SELECT * FROM attendance_log WHERE subject_id = ? ORDER BY id DESC LIMIT 1",
+            (sub_id,),
+        ).fetchone()
+        if not last:
+            return jsonify({"error": "nothing to undo"}), 400
+        row = conn.execute("SELECT * FROM subjects WHERE id = ?", (sub_id,)).fetchone()
+        new_att = row["attended"] - (1 if last["present"] else 0)
+        new_tot = row["total_classes"] - 1
+        conn.execute("DELETE FROM attendance_log WHERE id = ?", (last["id"],))
+        conn.execute(
+            "UPDATE subjects SET attended = ?, total_classes = ? WHERE id = ?",
+            (new_att, new_tot, sub_id),
+        )
+        updated = conn.execute("SELECT * FROM subjects WHERE id = ?", (sub_id,)).fetchone()
+    return jsonify(enrich_subject(updated))
 
 
 if __name__ == "__main__":
