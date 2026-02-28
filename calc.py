@@ -63,4 +63,6 @@ def compute_sgpa(subjects):
             cr = float(s.get("credits", 0))
             weighted += cr * GRADE_POINTS[g]
             total_credits += cr
-    return {"sgpa": round(weighted / total_credits, 2), "graded_credits": total_credits}
+    if total_credits == 0:
+        return {"sgpa": 0.0, "graded_credits": 0.0}
+    return {"sgpa": round(weighted / total_credits, 2), "graded_credits": round(total_credits, 1)}
