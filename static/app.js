@@ -74,3 +74,24 @@ document.getElementById("addSubjectForm").addEventListener("submit", async (e) =
     alert(err.message);
   }
 });
+
+gridEl.addEventListener("click", async (e) => {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+  try {
+    if (btn.dataset.att !== undefined) {
+      const updated = await api(`/api/subjects/${btn.dataset.id}/attend`, {
+        method: "POST",
+        body: JSON.stringify({ present: btn.dataset.att === "1" }),
+      });
+      subjects = subjects.map(s => (s.id === updated.id ? updated : s));
+      renderSubjects();
+    } else if (btn.dataset.del) {
+      if (!confirm("Delete this subject and its syllabus units?")) return;
+      await api(`/api/subjects/${btn.dataset.del}`, { method: "DELETE" });
+      await loadSubjects();
+    }
+  } catch (err) {
+    alert(err.message);
+  }
+});
