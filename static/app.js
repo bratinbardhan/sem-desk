@@ -1,0 +1,59 @@
+const gridEl = document.getElementById("subjectGrid");
+const sumAtt = document.getElementById("sumAtt");
+const sumSub = document.getElementById("sumSub");
+const sumSgpa = document.getElementById("sumSgpa");
+
+let subjects = [];
+
+async function api(url, opts = {}) {
+  const res = await fetch(url, {
+    headers: { "Content-Type": "application/json" },
+    ...opts,
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Request failed");
+  return data;
+}
+
+function renderSummary() {
+  sumSub.textContent = String(subjects.length);
+  const att = subjects.reduce((acc, s) => acc + s.attended, 0);
+  const tot = subjects.reduce((acc, s) => acc + s.total_classes, 0);
+  sumAtt.textContent = tot > 0 ? `${((att / tot) * 100).toFixed(1)}%` : "100%";
+}
+
+function renderSubjects() {
+  if (!subjects.length) {
+    gridEl.innerHTML = `<p style="color:#6c675e">No subjects added yet.</p>`;
+    return;
+  }
+  gridEl.innerHTML = subjects.map(s => `
+    <article class="card" data-id="${s.id}">
+      <div class="card-top">
+        <strong>${s.code}</strong>
+        <span class="pill ${s.band}">${s.pct}%</span>
+      </div>
+      <div class="sub-name">${s.name} <small>(${s.credits} cr)</small></div>
+      <div class="bar-track"><div class="bar-fill ${s.band}" style="width:${Math.min(100, s.pct)}%"></div></div>
+      <small class="hint">${s.attended}/${s.total_classes} classes &middot; ${s.hint}</small>
+      <div class="card-actions">
+        <div>
+          <button type="button" data-att="1" data-id="${s.id}">+Present</button>
+          <button type="button" data-att="0" data-id="${s.id}">+Absent</button>
+        </div>
+        <div>
+          <button type="button" data-units="${s.id}">Syllabus</button>
+          <button type="button" data-del="${s.id}" title="Delete">x</button>
+        </div>
+      </div>
+    </article>
+  `).join("");
+}
+
+async function loadSubjects() {
+  subjects = await api("/api/subjects");
+  renderSummary();
+  renderSubjects();
+}
+
+loadSubjects();
