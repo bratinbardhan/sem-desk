@@ -118,3 +118,22 @@ button.primary { background: var(--accent); color: #fff; border-color: var(--acc
   align-items: center;
   gap: 8px;
 }
+
+.pill {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 99px;
+}
+.pill.safe { background: #e8f3ec; color: var(--accent); }
+.pill.warn { background: #fbf1df; color: var(--amber); }
+.pill.low { background: #fbeae5; color: var(--terracotta); }
+
+.sub-name { font-weight: 500; }
+.sub-name small, .hint { color: var(--muted); }
+.bar-track { height: 6px; background: #ede8dc; border-radius: 99px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 99px; transition: width 0.2s ease; }
+.bar-fill.safe { background: var(--accent); }
+.bar-fill.warn { background: var(--amber); }
+.bar-fill.low { background: var(--terracotta); }
+.card-actions button { padding: 5px 9px; font-size: 0.82rem; }
