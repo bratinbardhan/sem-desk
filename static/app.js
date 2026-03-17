@@ -93,6 +93,8 @@ gridEl.addEventListener("click", async (e) => {
       subjects = subjects.map(s => (s.id === updated.id ? updated : s));
       renderSummary();
       renderSubjects();
+    } else if (btn.dataset.units) {
+      openUnitDrawer(Number(btn.dataset.units));
     } else if (btn.dataset.del) {
       if (!confirm("Delete this subject and its syllabus units?")) return;
       await api(`/api/subjects/${btn.dataset.del}`, { method: "DELETE" });
@@ -100,5 +102,59 @@ gridEl.addEventListener("click", async (e) => {
     }
   } catch (err) {
     alert(err.message);
+  }
+});
+
+const drawer = document.getElementById("unitDrawer");
+const drawerTitle = document.getElementById("drawerTitle");
+const drawerProg = document.getElementById("drawerProg");
+const unitList = document.getElementById("unitList");
+let drawerSubId = null;
+
+async function openUnitDrawer(subId) {
+  drawerSubId = subId;
+  const sub = subjects.find(s => s.id === subId);
+  drawerTitle.textContent = sub ? `${sub.code} — Syllabus` : "Syllabus";
+  drawer.classList.remove("hidden");
+  await refreshUnits();
+}
+
+async function refreshUnits() {
+  if (!drawerSubId) return;
+  const units = await api(`/api/subjects/${drawerSubId}/units`);
+  const done = units.filter(u => u.done).length;
+  drawerProg.textContent = units.length ? `${done} of ${units.length} units completed` : "No units added yet.";
+  unitList.innerHTML = units.map(u => `
+    <li class="${u.done ? "done" : ""}">
+      <label>
+        <input type="checkbox" data-utog="${u.id}" ${u.done ? "checked" : ""}>
+        <span>${u.title}</span>
+      </label>
+      <button type="button" data-udel="${u.id}">x</button>
+    </li>
+  `).join("");
+}
+
+document.getElementById("closeDrawer").onclick = () => drawer.classList.add("hidden");
+
+document.getElementById("addUnitForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const inp = document.getElementById("unitTitle");
+  if (!inp.value.trim() || !drawerSubId) return;
+  await api(`/api/subjects/${drawerSubId}/units`, {
+    method: "POST",
+    body: JSON.stringify({ title: inp.value.trim() }),
+  });
+  inp.value = "";
+  await refreshUnits();
+};
+
+unitList.addEventListener("click", async (e) => {
+  if (e.target.dataset.utog) {
+    await api(`/api/units/${e.target.dataset.utog}`, { method: "PATCH" });
+    await refreshUnits();
+  } else if (e.target.dataset.udel) {
+    await api(`/api/units/${e.target.dataset.udel}`, { method: "DELETE" });
+    await refreshUnits();
   }
 });
