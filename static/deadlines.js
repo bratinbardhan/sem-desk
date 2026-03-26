@@ -22,7 +22,7 @@
         <li class="${r.done ? "done" : ""} ${overdue ? "overdue" : ""}">
           <label>
             <input type="checkbox" data-dltog="${r.id}" ${r.done ? "checked" : ""}>
-            <span><strong>${r.subject_code}</strong> &middot; ${r.title}</span>
+            <span><strong>${esc(r.subject_code)}</strong> &middot; ${esc(r.title)}</span>
           </label>
           <span>
             <small>${r.due_date}${overdue ? " (overdue)" : ""}</small>

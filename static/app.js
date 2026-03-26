@@ -4,6 +4,7 @@ const sumSub = document.getElementById("sumSub");
 const sumSgpa = document.getElementById("sumSgpa");
 
 let subjects = [];
+function esc(v) { return String(v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c])); }
 
 async function api(url, opts = {}) {
   const res = await fetch(url, {
@@ -32,10 +33,10 @@ function renderSubjects() {
   gridEl.innerHTML = shown.map(s => `
     <article class="card" data-id="${s.id}">
       <div class="card-top">
-        <strong>${s.code}</strong>
+        <strong>${esc(s.code)}</strong>
         <span class="pill ${s.band}">${s.pct}%</span>
       </div>
-      <div class="sub-name">${s.name} <small>(${s.credits} cr)</small></div>
+      <div class="sub-name">${esc(s.name)} <small>(${s.credits} cr)</small></div>
       <div class="bar-track"><div class="bar-fill ${s.band}" style="width:${Math.min(100, s.pct)}%"></div></div>
       <small class="hint">${s.attended}/${s.total_classes} classes &middot; ${s.hint}</small>
       <div class="card-actions">
@@ -131,7 +132,7 @@ async function refreshUnits() {
     <li class="${u.done ? "done" : ""}">
       <label>
         <input type="checkbox" data-utog="${u.id}" ${u.done ? "checked" : ""}>
-        <span>${u.title}</span>
+        <span>${esc(u.title)}</span>
       </label>
       <button type="button" data-udel="${u.id}">x</button>
     </li>
