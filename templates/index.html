@@ -34,6 +34,23 @@
       </form>
       <div id="subjectGrid" class="cards"></div>
     </section>
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Upcoming Deadlines</h2>
+        <div class="filter-pills" id="dlFilter">
+          <button type="button" data-f="all" class="active">All</button>
+          <button type="button" data-f="open">Pending</button>
+          <button type="button" data-f="done">Done</button>
+        </div>
+      </div>
+      <form id="dlForm" class="row-form">
+        <input id="dlSub" type="text" placeholder="Course code" value="GEN">
+        <input id="dlTitle" type="text" placeholder="Lab submission / Viva / Exam" required>
+        <input id="dlDate" type="date" required>
+        <button type="submit" class="primary">Add</button>
+      </form>
+      <ul id="dlList" class="dl-list"></ul>
+    </section>
   </main>
 
   <aside id="unitDrawer" class="drawer hidden">
