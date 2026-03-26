@@ -1,5 +1,7 @@
+import csv
+import io
 import sqlite3
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, Response, jsonify, render_template, request
 from calc import GRADE_POINTS, attendance_status, compute_sgpa, required_avg_for_target
 from db import DEFAULT_DB, get_conn, init_db
 
@@ -238,6 +240,22 @@ def estimate_target_sgpa():
     cur = compute_sgpa(rows)
     res = required_avg_for_target(cur["sgpa"], cur["graded_credits"], rem_cr, target)
     return jsonify({"current": cur, "estimate": res})
+
+
+@app.get("/api/export/csv")
+def export_csv():
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["code", "name", "credits", "attended", "total_classes", "pct", "grade"])
+    with get_conn() as conn:
+        for r in conn.execute("SELECT * FROM subjects ORDER BY code").fetchall():
+            item = enrich_subject(r)
+            w.writerow([item["code"], item["name"], item["credits"], item["attended"], item["total_classes"], item["pct"], item["grade"]])
+    return Response(
+        buf.getvalue(),
+        mimetype="text/csv",
+        headers={"Content-Disposition": "attachment; filename=semdesk-attendance.csv"},
+    )
 
 
 if __name__ == "__main__":
