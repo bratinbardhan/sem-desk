@@ -164,3 +164,11 @@ unitList.addEventListener("click", async (e) => {
 });
 
 document.getElementById("subSearch").addEventListener("input", renderSubjects);
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") drawer.classList.add("hidden");
+  if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+    e.preventDefault();
+    document.getElementById("subSearch").focus();
+  }
+});
