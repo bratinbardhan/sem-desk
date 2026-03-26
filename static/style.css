@@ -167,3 +167,6 @@ button.primary { background: var(--accent); color: #fff; border-color: var(--acc
 .dl-list li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 10px; border-bottom: 1px solid #eee8dc; }
 .dl-list li.done span { text-decoration: line-through; color: var(--muted); }
 .dl-list li.overdue { border-left: 3px solid var(--terracotta); background: #fdf5f2; }
+
+.grade-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.grade-row { display: flex; justify-content: space-between; align-items: center; background: var(--card); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; }

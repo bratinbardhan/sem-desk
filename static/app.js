@@ -55,6 +55,7 @@ async function loadSubjects() {
   subjects = await api("/api/subjects");
   renderSummary();
   renderSubjects();
+  if (window.refreshSgpaPanel) window.refreshSgpaPanel();
 }
 
 loadSubjects();
