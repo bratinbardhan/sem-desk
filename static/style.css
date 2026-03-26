@@ -137,3 +137,25 @@ button.primary { background: var(--accent); color: #fff; border-color: var(--acc
 .bar-fill.warn { background: var(--amber); }
 .bar-fill.low { background: var(--terracotta); }
 .card-actions button { padding: 5px 9px; font-size: 0.82rem; }
+
+.hidden { display: none !important; }
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(380px, 94vw);
+  height: 100vh;
+  background: var(--card);
+  border-left: 1px solid var(--border);
+  padding: 20px;
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.08);
+  overflow-y: auto;
+  z-index: 20;
+}
+.drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.drawer-head h3 { margin: 0; font-size: 1.05rem; }
+.unit-form { display: flex; gap: 8px; margin: 12px 0; }
+.unit-form input { flex: 1; }
+.unit-list { list-style: none; padding: 0; margin: 0; }
+.unit-list li { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee8dc; }
+.unit-list li.done span { text-decoration: line-through; color: var(--muted); }
