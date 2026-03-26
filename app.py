@@ -258,5 +258,16 @@ def export_csv():
     )
 
 
+@app.get("/api/export/json")
+def export_json():
+    with get_conn() as conn:
+        payload = {
+            "subjects": [dict(r) for r in conn.execute("SELECT * FROM subjects ORDER BY id").fetchall()],
+            "syllabus_units": [dict(r) for r in conn.execute("SELECT * FROM syllabus_units ORDER BY id").fetchall()],
+            "deadlines": [dict(r) for r in conn.execute("SELECT * FROM deadlines ORDER BY id").fetchall()],
+        }
+    return jsonify(payload)
+
+
 if __name__ == "__main__":
     app.run(debug=True)
