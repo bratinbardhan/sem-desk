@@ -23,11 +23,13 @@ function renderSummary() {
 }
 
 function renderSubjects() {
-  if (!subjects.length) {
+  const q = (document.getElementById("subSearch")?.value || "").trim().toLowerCase();
+  const shown = subjects.filter(s => !q || s.code.toLowerCase().includes(q) || s.name.toLowerCase().includes(q));
+  if (!shown.length) {
     gridEl.innerHTML = `<p style="color:#6c675e">No subjects added yet.</p>`;
     return;
   }
-  gridEl.innerHTML = subjects.map(s => `
+  gridEl.innerHTML = shown.map(s => `
     <article class="card" data-id="${s.id}">
       <div class="card-top">
         <strong>${s.code}</strong>
@@ -159,3 +161,5 @@ unitList.addEventListener("click", async (e) => {
     await refreshUnits();
   }
 });
+
+document.getElementById("subSearch").addEventListener("input", renderSubjects);
