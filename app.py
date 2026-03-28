@@ -61,7 +61,6 @@ def add_subject():
 def mark_attendance(sub_id):
     data = request.get_json(silent=True) or {}
     present = bool(data.get("present", True))
-    print("debug attend:", sub_id, present)
     with get_conn() as conn:
         row = conn.execute("SELECT * FROM subjects WHERE id = ?", (sub_id,)).fetchone()
         if not row:
