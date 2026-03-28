@@ -170,3 +170,6 @@ button.primary { background: var(--accent); color: #fff; border-color: var(--acc
 
 .grade-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
 .grade-row { display: flex; justify-content: space-between; align-items: center; background: var(--card); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; }
+
+.top-actions { display: flex; gap: 8px; align-items: center; }
+.btn-link { padding: 8px 11px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--ink); text-decoration: none; font-size: 0.92rem; }
