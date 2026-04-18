@@ -179,3 +179,9 @@ button.primary { background: var(--accent); color: #fff; border-color: var(--acc
   .row-form { grid-template-columns: 1fr; }
   .card-actions { flex-direction: column; align-items: stretch; }
 }
+
+@media print {
+  .top-actions, form, .card-actions, .filter-pills, .drawer, #subSearch { display: none !important; }
+  body { background: #fff; }
+  .panel, .card, .metric { border: 1px solid #bbb; break-inside: avoid; }
+}
