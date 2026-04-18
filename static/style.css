@@ -173,3 +173,9 @@ button.primary { background: var(--accent); color: #fff; border-color: var(--acc
 
 .top-actions { display: flex; gap: 8px; align-items: center; }
 .btn-link { padding: 8px 11px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--ink); text-decoration: none; font-size: 0.92rem; }
+
+@media (max-width: 640px) {
+  .summary-bar { grid-template-columns: 1fr; }
+  .row-form { grid-template-columns: 1fr; }
+  .card-actions { flex-direction: column; align-items: stretch; }
+}
